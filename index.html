@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LOCAL EXPERIENCE – Trợ lý số hóa Trải nghiệm Bản địa & Du lịch Xanh</title>
+  <style>
+    :root {
+      --bg: #0b1110;
+      --surface: rgba(22, 34, 31, 0.88);
+      --surface-solid: #15211e;
+      --surface-light: rgba(255, 255, 255, 0.05);
+      --primary: #22c55e;
+      --primary-dark: #15803d;
+      --primary-glow: rgba(34, 197, 94, 0.25);
+      --accent: #f59e0b;
+      --accent-glow: rgba(245, 158, 11, 0.22);
+      --blue: #38bdf8;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.1);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, #122922 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px 12px 98px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, rgba(21, 128, 61, 0.38), rgba(15, 23, 42, 0.85));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-badge {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+    }
+
+    .wallet-pill {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .points-pill {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .app-header h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      margin-bottom: 4px;
+    }
+
+    .app-header p {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Quick Metrics */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: #4ade80;
+    }
+
+    .stat-lbl {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: slideUp 0.22s ease;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .card-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    /* Form Controls */
+    .field {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    select, input {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--primary);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-light);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .chip.selected {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: var(--primary);
+      color: #4ade80;
+    }
+
+    .btn-main {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 13px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px var(--primary-glow);
+      transition: transform 0.12s;
+    }
+
+    .btn-main:active {
+      transform: scale(0.98);
+    }
+
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-blue {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Timeline */
+    .timeline {
+      border-left: 2px solid var(--primary);
+      padding-left: 14px;
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .tl-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      position: relative;
+    }
+
+    .tl-item::before {
+      content: "";
+      position: absolute;
+      left: -20px;
+      top: 15px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .tl-time {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fbbf24;
+    }
+
+    .tl-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin: 2px 0;
+    }
+
+    .tl-desc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .total-bar {
+      margin-top: 12px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #4ade80;
+    }
+
+    /* Spot Cards */
+    .spot-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .spot-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .spot-type {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+    }
+
+    .badge-booked {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+    }
+
+    .spot-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin: 4px 0;
+    }
+
+    .spot-story {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    .spot-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px dashed var(--border);
+      padding-top: 9px;
+      gap: 6px;
+    }
+
+    /* Escrow Wallet & Ledger */
+    .wallet-card {
+      background: linear-gradient(135deg, #0c4a6e, #1e3a8a);
+      border-radius: 18px;
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .escrow-box {
+      margin-top: 12px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .tx-item {
+      border-bottom: 1px dashed var(--border);
+      padding: 10px 0;
+      font-size: 12.5px;
+    }
+
+    .tx-item:last-child {
+      border-bottom: none;
+    }
+
+    .split-tag {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(34, 197, 94, 0.14);
+      color: #4ade80;
+      font-weight: 600;
+    }
+
+    /* Passport */
+    .passport-card {
+      background: linear-gradient(135deg, #064e3b, #0f766e);
+      border-radius: 18px;
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .stamps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stamp-box {
+      border: 1.5px dashed var(--border);
+      border-radius: 14px;
+      padding: 13px 10px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .stamp-box.unlocked {
+      border: 1.5px solid var(--primary);
+      background: rgba(34, 197, 94, 0.12);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 480px;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px;
+      z-index: 90;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 2px;
+      border-radius: 12px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+    }
+
+    .nav-icon {
+      font-size: 17px;
+    }
+
+    /* Bottom Sheet Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.74);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 120;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .bottom-sheet {
+      background: var(--surface-solid);
+      border-top: 1px solid var(--border);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      width: 100%;
+      max-width: 480px;
+      padding: 20px;
+      animation: sheetUp 0.2s ease;
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .qr-sim-box {
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid var(--primary);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+      z-index: 200;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      max-width: 92vw;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- Header -->
+    <div class="app-header">
+      <div class="top-row">
+        <span class="pill-badge">SV_STARTUP IX • MVP</span>
+        <div style="display:flex; gap:6px;">
+          <span class="wallet-pill" onclick="goTab('view-wallet', 2)">💳 <span id="hdr-wallet">1.000.000đ</span></span>
+          <span class="points-pill" onclick="goTab('view-passport', 3)">🌿 <span id="hdr-points">100</span> pts</span>
+        </div>
+      </div>
+      <h1>LOCAL EXPERIENCE</h1>
+      <p>Trợ lý số hóa Trải nghiệm Bản địa & Du lịch Xanh — Tích hợp AI Lịch trình, QR Story & Thanh toán Ký quỹ Tự động Giải ngân.</p>
+    </div>
+
+    <!-- Quick Metrics -->
+    <div class="stats-strip">
+      <div class="stat-box">
+        <div class="stat-val" id="stat-escrow">0đ</div>
+        <div class="stat-lbl">Đang ký quỹ</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="stat-merchant">0đ</div>
+        <div class="stat-lbl">Đã trả hộ dân (88%)</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="stat-fee">0đ</div>
+        <div class="stat-lbl">Hoa hồng sàn (12%)</div>
+      </div>
+    </div>
+
+    <!-- VIEW 1: AI LỊCH TRÌNH -->
+    <div id="view-ai" class="view active">
+      <div class="card">
+        <div class="card-title">🤖 AI Ghép Lịch Trình "May Đo"</div>
+        <div class="card-sub">Chọn nhu cầu bên dưới — AI tự ghép các hộ bản địa thành hành trình khép kín và hỗ trợ đặt cọc ký quỹ an toàn.</div>
+
+        <div class="field">
+          <label>Điểm đến địa phương</label>
+          <select id="area-select">
+            <option value="quangngai">Quảng Ngãi (Nghĩa Hành – Mộ Đức – Trà Bồng)</option>
+            <option value="danang">Đà Nẵng – Hội An (Làng nghề & Sinh thái)</option>
+          </select>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+          <div class="field">
+            <label>Thời gian</label>
+            <select id="dur-select">
+              <option value="half">Nửa ngày (4–5h)</option>
+              <option value="full" selected>1 Ngày (24h)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Ngân sách/người</label>
+            <select id="bud-select">
+              <option value="low">Tiết kiệm (~350k)</option>
+              <option value="mid" selected>Tiêu chuẩn (~550k)</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Gu trải nghiệm ưu tiên:</label>
+        <div class="chips">
+          <div class="chip selected" onclick="this.classList.toggle('selected')">🍜 Ẩm thực quê</div>
+          <div class="chip selected" onclick="this.classList.toggle('selected')">🏺 Làng nghề</div>
+          <div class="chip" onclick="this.classList.toggle('selected')">🌿 Vườn sinh thái</div>
+          <div class="chip selected" onclick="this.classList.toggle('selected')">🎁 Đặc sản OCOP</div>
+        </div>
+
+        <button class="btn-main" onclick="buildPlan()">✨ Tạo lịch trình bản địa ngay</button>
+
+        <div id="plan-result"></div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: ĐIỂM QR & CHECK-IN GIẢI NGÂN -->
+    <div id="view-spots" class="view">
+      <div class="card">
+        <div class="card-title">🗺️ Điểm Bản Địa & Quét QR Giải Ngân</div>
+        <div class="card-sub">Khách đặt trước qua ví ký quỹ, khi tới quán chỉ cần <strong>Quét QR Check-in</strong>: hệ thống tự động mở khóa huy hiệu và tách tiền trả chủ quán (88%) + hoa hồng nền tảng (12%).</div>
+        <div id="spots-container"></div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: VÍ KÝ QUỸ & TÁCH DÒNG TIỀN TỰ ĐỘNG -->
+    <div id="view-wallet" class="view">
+      <div class="wallet-card">
+        <div style="font-size:11px; font-weight:700; opacity:0.85; letter-spacing:0.5px;">ESCROW & SPLIT PAYMENT • VIETQR / VNPAY</div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:8px;">
+          <div>
+            <div style="font-size:12px; opacity:0.85;">Số dư khả dụng của khách</div>
+            <div style="font-size:28px; font-weight:800;"><span id="w-balance">1.000.000đ</span></div>
+          </div>
+          <button class="btn-amber" onclick="topUpWallet()">+ Nạp 500k</button>
+        </div>
+
+        <div class="escrow-box">
+          <span>🔒 Tiền đang tạm giữ (chờ khách tới quét QR):</span>
+          <strong style="color:#fde68a;" id="w-escrow">0đ</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📊 Nhật Ký Tách Dòng Tiền Tự Động</div>
+        <div class="card-sub">Minh bạch hóa từng giao dịch khi du khách check-in tại cơ sở địa phương:</div>
+        <div id="tx-list">
+          <div style="font-size:12.5px; color:var(--muted);">Chưa có giao dịch giải ngân nào. Hãy thử đặt lịch hoặc quét QR check-in ở tab <strong>Điểm QR</strong>!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 4: HỘ CHIẾU DU LỊCH XANH -->
+    <div id="view-passport" class="view">
+      <div class="passport-card">
+        <div style="font-size:11.5px; font-weight:700; opacity:0.85; letter-spacing:0.5px;">GREEN TOURISM PASSPORT</div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:8px;">
+          <div>
+            <div style="font-size:12px; opacity:0.85;">Điểm Xanh hiện có</div>
+            <div style="font-size:28px; font-weight:800;"><span id="pass-points">100</span> pts</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:12px; opacity:0.85;">Huy hiệu mở khóa</div>
+            <div style="font-size:16px; font-weight:800; color:#fde68a;" id="pass-stamps">1 / 4</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🏅 Bộ Sưu Tập Huy Hiệu Số</div>
+        <div class="card-sub">Quét mã QR tại điểm đến để mở khóa huy hiệu và nhận Điểm Xanh.</div>
+        <div class="stamps-grid" id="stamps-container"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🎁 Đổi Quà Đặc Sản OCOP</div>
+        <div class="card-sub">Dùng Điểm Xanh nhận voucher trực tiếp từ cơ sở sản xuất địa phương.</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <div style="font-size:13px; font-weight:700;">Giảm 20% Trà Quế Thảo Mộc Trà Bồng</div>
+            <div style="font-size:11.5px; color:var(--muted);">Cần 150 Điểm Xanh</div>
+          </div>
+          <button class="btn-amber" onclick="redeemVoucher()">Đổi quà</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 5: SỐ HÓA HỘ DÂN 0Đ -->
+    <div id="view-partner" class="view">
+      <div class="card">
+        <div class="card-title">🏡 Số Hóa Cơ Sở Bản Địa (0đ)</div>
+        <div class="card-sub">Hộ dân chỉ cần nhập thông tin cơ bản — Hệ thống tự tạo gian hàng, mã QR Story và kết nối tài khoản nhận tiền tự động.</div>
+
+        <div class="field">
+          <label>Tên cơ sở / Hộ kinh doanh</label>
+          <input type="text" id="p-name" placeholder="VD: Vườn Bưởi Da Xanh Chú Bảy" />
+        </div>
+        <div class="field">
+          <label>Loại hình trải nghiệm</label>
+          <select id="p-type">
+            <option>Ẩm thực gia truyền</option>
+            <option>Làng nghề thủ công</option>
+            <option>Vườn sinh thái</option>
+            <option>Đặc sản OCOP</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Chi phí dịch vụ (VNĐ)</label>
+          <input type="number" id="p-price" placeholder="VD: 80000" value="80000" />
+        </div>
+        <div class="field">
+          <label>Câu chuyện văn hóa / Trải nghiệm nổi bật</label>
+          <input type="text" id="p-story" placeholder="VD: Tự tay hái bưởi tại vườn và thưởng thức gà nướng lá chanh..." />
+        </div>
+        <button class="btn-main" onclick="registerPartner()">🚀 Xuất bản lên Bản đồ ngay</button>
+        <button class="btn-amber" style="width:100%; margin-top:10px;" onclick="resetDemo()">🔄 Đặt lại dữ liệu Demo ban đầu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Tab Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="goTab('view-ai', 0)">
+      <span class="nav-icon">🤖</span>
+      <span>AI Lịch trình</span>
+    </button>
+    <button class="nav-item" onclick="goTab('view-spots', 1)">
+      <span class="nav-icon">🗺️</span>
+      <span>Điểm QR</span>
+    </button>
+    <button class="nav-item" onclick="goTab('view-wallet', 2)">
+      <span class="nav-icon">💳</span>
+      <span>Ví Ký Quỹ</span>
+    </button>
+    <button class="nav-item" onclick="goTab('view-passport', 3)">
+      <span class="nav-icon">🛂</span>
+      <span>Hộ chiếu</span>
+    </button>
+    <button class="nav-item" onclick="goTab('view-partner', 4)">
+      <span class="nav-icon">🏡</span>
+      <span>Hộ dân 0đ</span>
+    </button>
+  </nav>
+
+  <!-- Bottom Sheet Modal for QR Check-in & Auto Settlement -->
+  <div class="modal-overlay" id="qr-sheet" onclick="if(event.target===this) this.classList.remove('open')">
+    <div class="bottom-sheet">
+      <span class="spot-type" id="m-type">QR STORY</span>
+      <h3 id="m-title" style="font-size:17.5px; margin:8px 0 6px;">Tên cơ sở</h3>
+      <p id="m-story" style="font-size:13px; color:#cbd5e1; line-height:1.5; margin-bottom:12px;"></p>
+
+      <div class="qr-sim-box" id="m-payment-info"></div>
+
+      <div style="display:grid; grid-template-columns: 2fr 1fr; gap:8px;">
+        <button class="btn-main" id="m-action-btn" onclick="processQrCheckin()">✅ Quét QR Check-in & Thanh toán</button>
+        <button class="btn-amber" style="width:100%;" onclick="document.getElementById('qr-sheet').classList.remove('open')">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const defaultData = {
+      wallet: 1000000,
+      escrow: 0,
+      merchantPaid: 0,
+      platformFee: 0,
+      points: 100,
+      txs: [],
+      spots: [
+        {
+          id: 1,
+          name: "Quán Don & Bánh Xèo Gia Truyền Cô Ba",
+          type: "Ẩm thực gia truyền",
+          loc: "Chợ Chùa, Nghĩa Hành, Quảng Ngãi",
+          price: 50000,
+          story: "Hơn 30 năm giữ lửa bếp củi với món Don sông Vệ ngọt thanh ăn kèm bánh tráng nướng giòn rụm. Nguyên liệu đánh bắt tự nhiên mỗi sáng sớm.",
+          icon: "🍜",
+          stamp: "Tín đồ Ẩm thực Quê",
+          booked: true,
+          unlocked: false
+        },
+        {
+          id: 2,
+          name: "Làng Nghề Dệt Chiếu Cói & Đan Lát",
+          type: "Làng nghề thủ công",
+          loc: "Hành Phước, Nghĩa Hành, Quảng Ngãi",
+          price: 80000,
+          story: "Du khách tự tay ngồi khung dệt cùng nghệ nhân cao tuổi, tìm hiểu quy trình phơi cói, nhuộm màu tự nhiên và mang về sản phẩm lưu niệm tự làm.",
+          icon: "🏺",
+          stamp: "Nghệ nhân Tập sự",
+          booked: false,
+          unlocked: false
+        },
+        {
+          id: 3,
+          name: "Vườn Cây Ăn Trái & Du Lịch Xanh Bình Thành",
+          type: "Vườn sinh thái",
+          loc: "Hành Nhân, Nghĩa Hành, Quảng Ngãi",
+          price: 150000,
+          story: "Mô hình vườn sạch không hóa chất với bưởi da xanh, chôm chôm và sầu riêng. Du khách thu hoạch tại vườn và thưởng thức bữa cơm nhà dân dã.",
+          icon: "🌿",
+          stamp: "Đại sứ Du lịch Xanh",
+          booked: false,
+          unlocked: false
+        },
+        {
+          id: 4,
+          name: "HTX Đặc Sản OCOP Trà Quế Thảo Mộc Trà Bồng",
+          type: "Đặc sản OCOP",
+          loc: "Trung tâm Thị trấn Chợ Chùa, Quảng Ngãi",
+          price: 120000,
+          story: "Kết hợp tinh hoa Quế Trà Bồng và thảo mộc bản địa tạo nên trà túi lọc chăm sóc sức khỏe, bao bì giấy tái chế thân thiện môi trường.",
+          icon: "🎁",
+          stamp: "Người ủng hộ OCOP",
+          booked: false,
+          unlocked: false
+        }
+      ]
+    };
+
+    // Init state from localStorage or default
+    let state = JSON.parse(localStorage.getItem("local_exp_mvp_v2")) || JSON.parse(JSON.stringify(defaultData));
+    if (state.spots[0].booked && state.escrow === 0 && !state.spots[0].unlocked) {
+      state.escrow = 50000; // Pre-booked demo item
+    }
+
+    let currentSpotId = null;
+
+    function saveState() {
+      localStorage.setItem("local_exp_mvp_v2", JSON.stringify(state));
+    }
+
+    function fmtVND(n) {
+      return n.toLocaleString("vi-VN") + "đ";
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._t);
+      window._t = setTimeout(() => { el.style.display = "none"; }, 3000);
+    }
+
+    function goTab(viewId, idx) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      document.getElementById(viewId).classList.add("active");
+      document.querySelectorAll(".nav-item")[idx].classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function buildPlan() {
+      const dur = document.getElementById("dur-select").value;
+      const bud = document.getElementById("bud-select").value;
+      const area = document.getElementById("area-select").value;
+
+      const items = area === "danang" ? [
+        { time: "08:00 – 09:00", title: "Ăn sáng Mì Quảng Túy Loan gia truyền", desc: "Thưởng thức mì quảng tráng tay tại lò truyền thống Hòa Vang.", cost: 45000 },
+        { time: "09:30 – 11:30", title: "Trải nghiệm Làng rau Trà Quế / Gốm Thanh Hà", desc: "Tự tay làm nông & nặn gốm cùng nghệ nhân, quét QR nhận huy hiệu.", cost: 90000 },
+        { time: "12:00 – 14:30", title: "Bữa cơm quê & nghỉ trưa sinh thái", desc: "Ẩm thực bản địa không rác thải nhựa.", cost: bud === "low" ? 120000 : 220000 },
+        { time: "15:00 – 17:00", title: "Mua đặc sản OCOP Đà Nẵng – Quảng Nam", desc: "Đổi điểm Hộ chiếu Xanh giảm giá 20%.", cost: bud === "low" ? 100000 : 180000 }
+      ] : (dur === "half" ? [
+        { time: "07:30 – 08:30", title: "Ăn sáng Don Sông Vệ & Bánh Xèo Cô Ba", desc: "Đặc sản bản địa chuẩn vị tại quán gia truyền Chợ Chùa.", cost: 50000 },
+        { time: "09:00 – 11:00", title: "Trải nghiệm Làng nghề dệt chiếu & đan lát", desc: "Quét QR Story nghe lịch sử làng nghề, tự tay đan sản phẩm lưu niệm.", cost: 80000 },
+        { time: "11:15 – 11:45", title: "Ghé trạm OCOP chọn quà đặc sản địa phương", desc: "Áp dụng ưu đãi từ Hộ chiếu Du lịch Xanh.", cost: 120000 }
+      ] : [
+        { time: "07:30 – 08:30", title: "Ăn sáng Don Sông Vệ & Bánh Xèo Cô Ba", desc: "Khởi đầu ngày mới tại quán ăn gia truyền của người bản địa.", cost: 50000 },
+        { time: "09:00 – 11:30", title: "Trải nghiệm Làng nghề thủ công truyền thống", desc: "Tự tay làm sản phẩm thủ công cùng nghệ nhân, check-in nhận Huy hiệu.", cost: 80000 },
+        { time: "12:00 – 14:30", title: "Cơm nhà & hái trái cây tại Vườn Sinh Thái", desc: "Thưởng thức gà vườn, rau sạch và thu hoạch trái cây theo mùa.", cost: bud === "low" ? 120000 : 180000 },
+        { time: "15:30 – 17:00", title: "Tham quan & mua sắm đặc sản OCOP bản địa", desc: "Thử trà thảo mộc, mua quà có truy xuất nguồn gốc QR.", cost: bud === "low" ? 100000 : 150000 }
+      ]);
+
+      const total = items.reduce((sum, x) => sum + x.cost, 0);
+
+      document.getElementById("plan-result").innerHTML = `
+        <div class="timeline">
+          ${items.map(i => `
+            <div class="tl-item">
+              <div class="tl-time">${i.time} • ${fmtVND(i.cost)}</div>
+              <div class="tl-title">${i.title}</div>
+              <div class="tl-desc">${i.desc}</div>
+            </div>
+          `).join("")}
+        </div>
+        <div class="total-bar">
+          <span>💰 Trọn gói: ${fmtVND(total)}</span>
+          <button class="btn-amber" onclick="bookComboEscrow(${total})">🔒 Đặt & Ký quỹ Combo</button>
+        </div>
+      `;
+    }
+
+    function bookComboEscrow(amount) {
+      if (state.wallet < amount) {
+        toast("⚠️ Số dư ví không đủ! Hãy vào tab Ví Ký Quỹ để nạp thêm.");
+        goTab("view-wallet", 2);
+        return;
+      }
+      state.wallet -= amount;
+      state.escrow += amount;
+
+      // Mark unbooked spots as booked for demo experience
+      state.spots.forEach(s => {
+        if (!s.unlocked) s.booked = true;
+      });
+
+      state.txs.unshift({
+        time: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
+        title: "Đặt trước Combo Lịch trình AI (Tạm giữ ký quỹ)",
+        detail: `Đã khóa ${fmtVND(amount)} trong tài khoản trung gian. Tiền sẽ tự động chuyển cho các cơ sở khi bạn tới nơi và quét mã QR check-in.`,
+        badge: "🔒 Đang ký quỹ an toàn"
+      });
+
+      saveState();
+      renderAll();
+      toast(`🔒 Đã ký quỹ ${fmtVND(amount)}! Tới từng điểm quét QR để tự động giải ngân.`);
+    }
+
+    function bookSingleSpot(id) {
+      const s = state.spots.find(x => x.id === id);
+      if (!s || s.booked || s.unlocked) return;
+      if (state.wallet < s.price) {
+        toast("⚠️ Số dư ví không đủ! Vào tab Ví Ký Quỹ để nạp thêm.");
+        return;
+      }
+      state.wallet -= s.price;
+      state.escrow += s.price;
+      s.booked = true;
+
+      state.txs.unshift({
+        time: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
+        title: `Đặt trước & Ký quỹ: ${s.name}`,
+        detail: `Tạm giữ ${fmtVND(s.price)}. Sẽ tự động giải ngân cho hộ dân khi khách quét QR tại điểm.`,
+        badge: "🔒 Đã đặt cọc ký quỹ"
+      });
+
+      saveState();
+      renderAll();
+      toast(`🔒 Đã ký quỹ ${fmtVND(s.price)} cho ${s.name}!`);
+    }
+
+    function openQr(id) {
+      const s = state.spots.find(x => x.id === id);
+      if (!s) return;
+      currentSpotId = id;
+      document.getElementById("m-type").textContent = "QR STORY • " + s.type.toUpperCase();
+      document.getElementById("m-title").textContent = s.name;
+      document.getElementById("m-story").textContent = s.story;
+
+      const merchantShare = Math.round(s.price * 0.88);
+      const feeShare = s.price - merchantShare;
+      const payBox = document.getElementById("m-payment-info");
+      const btn = document.getElementById("m-action-btn");
+
+      if (s.unlocked) {
+        payBox.innerHTML = `✅ <strong>Trạng thái:</strong> Đã check-in & hoàn tất giải ngân <strong>${fmtVND(s.price)}</strong> cho cơ sở.`;
+        btn.textContent = "✓ Đã hoàn tất Check-in";
+      } else if (s.booked) {
+        payBox.innerHTML = `
+          <div>🔒 <strong>Tiền đã ký quỹ sẵn:</strong> ${fmtVND(s.price)}</div>
+          <div style="margin-top:4px; color:#4ade80;">⚡ Khi bấm Check-in QR, hệ thống tự động tách dòng tiền:</div>
+          <div style="margin-top:2px;">• Chuyển thẳng chủ cơ sở (88%): <strong>${fmtVND(merchantShare)}</strong></div>
+          <div>• Hoa hồng nền tảng (12%): <strong>${fmtVND(feeShare)}</strong></div>
+        `;
+        btn.textContent = "✅ Quét QR Check-in & Giải ngân ngay";
+      } else {
+        payBox.innerHTML = `
+          <div>💳 <strong>Thanh toán trực tiếp qua Ví App:</strong> ${fmtVND(s.price)}</div>
+          <div style="margin-top:4px; color:#7dd3fc;">⚡ Tự động giải ngân 88% (${fmtVND(merchantShare)}) cho hộ dân & giữ 12% (${fmtVND(feeShare)}) phí kết nối.</div>
+        `;
+        btn.textContent = "✅ Quét QR Thanh toán & Check-in";
+      }
+
+      document.getElementById("qr-sheet").classList.add("open");
+    }
+
+    function processQrCheckin() {
+      const s = state.spots.find(x => x.id === currentSpotId);
+      if (!s) return;
+      if (s.unlocked) {
+        toast("ℹ️ Bạn đã check-in và thanh toán điểm này rồi!");
+        document.getElementById("qr-sheet").classList.remove("open");
+        return;
+      }
+
+      const merchantShare = Math.round(s.price * 0.88);
+      const feeShare = s.price - merchantShare;
+
+      if (s.booked) {
+        // Release from escrow
+        state.escrow = Math.max(0, state.escrow - s.price);
+      } else {
+        // Direct pay from wallet
+        if (state.wallet < s.price) {
+          toast("⚠️ Số dư ví không đủ! Hãy vào tab Ví Ký Quỹ để nạp thêm.");
+          document.getElementById("qr-sheet").classList.remove("open");
+          goTab("view-wallet", 2);
+          return;
+        }
+        state.wallet -= s.price;
+      }
+
+      s.booked = false;
+      s.unlocked = true;
+      state.merchantPaid += merchantShare;
+      state.platformFee += feeShare;
+      state.points += 50;
+
+      state.txs.unshift({
+        time: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
+        title: `Check-in QR & Giải ngân: ${s.name}`,
+        detail: `Tổng ${fmtVND(s.price)} → Chuyển chủ hộ ${fmtVND(merchantShare)} (88%) | Phí nền tảng ${fmtVND(feeShare)} (12%)`,
+        badge: "⚡ Đã tự động chuyển tiền cho quán"
+      });
+
+      saveState();
+      renderAll();
+      document.getElementById("qr-sheet").classList.remove("open");
+      toast(`⚡ Đã chuyển ${fmtVND(merchantShare)} cho quán & +50 Điểm Xanh!`);
+    }
+
+    function topUpWallet() {
+      state.wallet += 500000;
+      state.txs.unshift({
+        time: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
+        title: "Nạp tiền vào Ví Du Lịch Xanh (VietQR)",
+        detail: "Nạp thành công +500.000đ để sẵn sàng đặt trải nghiệm bản địa.",
+        badge: "💳 +500.000đ"
+      });
+      saveState();
+      renderAll();
+      toast("💳 Đã nạp thêm 500.000đ vào ví!");
+    }
+
+    function redeemVoucher() {
+      if (state.points >= 150) {
+        state.points -= 150;
+        saveState();
+        renderAll();
+        toast("🎁 Đổi thành công! Mã giảm 20% OCOP: LOCALGREEN20");
+      } else {
+        toast(`⚠️ Cần thêm ${150 - state.points} Điểm Xanh (quét QR tại các điểm để nhận điểm)!`);
+      }
+    }
+
+    function registerPartner() {
+      const name = document.getElementById("p-name").value.trim();
+      const type = document.getElementById("p-type").value;
+      const price = parseInt(document.getElementById("p-price").value, 10) || 80000;
+      const story = document.getElementById("p-story").value.trim();
+      if (!name || !story) {
+        toast("⚠️ Vui lòng nhập tên cơ sở và câu chuyện!");
+        return;
+      }
+      state.spots.push({
+        id: state.spots.length + 1,
+        name,
+        type,
+        loc: "Địa phương liên kết mới",
+        price,
+        story,
+        icon: "🌟",
+        stamp: "Khám phá Mới",
+        booked: false,
+        unlocked: false
+      });
+      saveState();
+      renderAll();
+      document.getElementById("p-name").value = "";
+      document.getElementById("p-story").value = "";
+      toast("🚀 Đã số hóa hộ dân 0đ & tạo mã QR nhận tiền tự động!");
+      goTab("view-spots", 1);
+    }
+
+    function resetDemo() {
+      localStorage.removeItem("local_exp_mvp_v2");
+      state = JSON.parse(JSON.stringify(defaultData));
+      state.escrow = 50000;
+      saveState();
+      renderAll();
+      toast("🔄 Đã khôi phục dữ liệu demo ban đầu!");
+    }
+
+    function renderAll() {
+      document.getElementById("hdr-wallet").textContent = fmtVND(state.wallet);
+      document.getElementById("w-balance").textContent = fmtVND(state.wallet);
+      document.getElementById("w-escrow").textContent = fmtVND(state.escrow);
+      document.getElementById("hdr-points").textContent = state.points;
+      document.getElementById("pass-points").textContent = state.points;
+
+      document.getElementById("stat-escrow").textContent = fmtVND(state.escrow);
+      document.getElementById("stat-merchant").textContent = fmtVND(state.merchantPaid);
+      document.getElementById("stat-fee").textContent = fmtVND(state.platformFee);
+
+      const unlockedCount = state.spots.filter(s => s.unlocked).length;
+      document.getElementById("pass-stamps").textContent = `${unlockedCount} / ${state.spots.length}`;
+
+      document.getElementById("spots-container").innerHTML = state.spots.map(s => `
+        <div class="spot-card">
+          <div class="spot-header">
+            <span class="spot-type">${s.type}</span>
+            ${s.unlocked
+              ? `<span style="font-size:11px; color:#4ade80; font-weight:700;">✓ Đã thanh toán & Check-in</span>`
+              : (s.booked
+                  ? `<span class="badge-booked">🔒 Đã ký quỹ ${fmtVND(s.price)}</span>`
+                  : `<span style="font-size:11px; color:var(--muted);">Chưa đặt</span>`)}
+          </div>
+          <div class="spot-name">${s.name}</div>
+          <div class="spot-story">${s.story}</div>
+          <div class="spot-bottom">
+            <span style="font-size:12.5px; font-weight:800; color:#fbbf24;">${fmtVND(s.price)}</span>
+            <div style="display:flex; gap:6px;">
+              ${!s.booked && !s.unlocked ? `<button class="btn-blue" onclick="bookSingleSpot(${s.id})">🔒 Đặt trước</button>` : ""}
+              <button class="btn-amber" onclick="openQr(${s.id})">📱 Quét QR</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("stamps-container").innerHTML = state.spots.map(s => `
+        <div class="stamp-box ${s.unlocked ? 'unlocked' : ''}">
+          <div style="font-size:26px; margin-bottom:4px;">${s.unlocked ? s.icon : '🔒'}</div>
+          <div style="font-size:12px; font-weight:700;">${s.stamp}</div>
+          <div style="font-size:10.5px; color:var(--muted); margin-top:2px;">${s.unlocked ? 'Đã mở khóa' : 'Quét QR để mở'}</div>
+        </div>
+      `).join("");
+
+      if (state.txs.length > 0) {
+        document.getElementById("tx-list").innerHTML = state.txs.map(t => `
+          <div class="tx-item">
+            <div style="display:flex; justify-content:space-between; font-weight:700;">
+              <span>${t.title}</span>
+              <span style="color:var(--muted); font-size:11px;">${t.time}</span>
+            </div>
+            <div style="color:var(--muted); margin-top:3px; line-height:1.4;">${t.detail}</div>
+            <span class="split-tag">${t.badge}</span>
+          </div>
+        `).join("");
+      }
+    }
+
+    renderAll();
+    buildPlan();
+  </script>
+</body>
+</html>
