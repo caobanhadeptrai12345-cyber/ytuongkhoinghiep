@@ -1,0 +1,2135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#061417" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LocalExp QN" />
+  <title>LOCAL EXPERIENCE - Trợ lý Du lịch Bản địa Quảng Ngãi</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --bg-dark: #061417;
+      --bg-surface: #0c2126;
+      --bg-card: #112c33;
+      --border: #1d444e;
+      --primary: #10e070;
+      --primary-glow: rgba(16, 224, 112, 0.28);
+      --primary-dark: #0ab85a;
+      --gold: #fbbf24;
+      --blue: #38bdf8;
+      --danger: #f87171;
+      --text-main: #f0fdf4;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, select {
+      user-select: text;
+    }
+
+    body {
+      background-color: #02080a;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* Mobile App Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      background-color: var(--bg-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding-bottom: 84px;
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.9);
+      overflow-x: hidden;
+    }
+
+    /* Splash Screen */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      max-width: 430px;
+      margin: 0 auto;
+      background: radial-gradient(circle at top, #0f363f 0%, #051114 75%);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    #splashScreen.hide {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .splash-icon {
+      width: 72px;
+      height: 72px;
+      background: linear-gradient(135deg, var(--primary), #059669);
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      box-shadow: 0 10px 30px var(--primary-glow);
+      animation: pulseLogo 1.4s infinite ease-in-out;
+    }
+
+    @keyframes pulseLogo {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
+    .splash-loader {
+      width: 130px;
+      height: 4px;
+      background: #133138;
+      border-radius: 10px;
+      margin-top: 20px;
+      overflow: hidden;
+    }
+
+    .splash-bar {
+      width: 0%;
+      height: 100%;
+      background: var(--primary);
+      animation: loadBar 0.7s forwards ease-out;
+    }
+
+    @keyframes loadBar {
+      to { width: 100%; }
+    }
+
+    /* Top Header */
+    .app-header {
+      background: rgba(12, 33, 38, 0.94);
+      backdrop-filter: blur(12px);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--primary), #059669);
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      box-shadow: 0 2px 10px var(--primary-glow);
+    }
+
+    .brand-text h1 {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-text span {
+      font-size: 11px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-points {
+      background: rgba(251, 191, 36, 0.15);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: var(--gold);
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-icon-top {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* Tab Views */
+    .view-section {
+      display: none;
+      padding: 14px 16px;
+      animation: fadeSlide 0.22s ease-out;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-row {
+      margin-bottom: 12px;
+    }
+
+    .form-row label {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .budget-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .budget-input-wrap input {
+      width: 100%;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      font-size: 18px;
+      font-weight: 800;
+      padding: 10px 45px 10px 14px;
+      border-radius: 12px;
+      outline: none;
+    }
+
+    .budget-input-wrap input:focus {
+      border-color: var(--primary);
+    }
+
+    .currency-tag {
+      position: absolute;
+      right: 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .chip-group {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 4px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .chip.selected {
+      background: rgba(16, 224, 112, 0.16);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    select {
+      width: 100%;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .btn-row-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #022c16;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 16px var(--primary-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-shuffle {
+      background: var(--bg-surface);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      padding: 0 14px;
+      border-radius: 12px;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-shuffle:active {
+      transform: scale(0.95);
+    }
+
+    /* Interactive Map Box */
+    .map-wrapper {
+      height: 225px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 1;
+      background: #0a1f24;
+    }
+
+    #routeMap {
+      width: 100%;
+      height: 100%;
+      background: #0a1f24;
+    }
+
+    .dark-osm-tiles {
+      filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(130%);
+    }
+
+    .map-controls {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      left: 10px;
+      z-index: 500;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .map-pill-btn {
+      pointer-events: auto;
+      background: rgba(6, 20, 23, 0.92);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      padding: 6px 11px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    }
+
+    .map-pill-btn.secondary {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    /* Budget Bar */
+    .budget-tracker {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .budget-numbers {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .progress-bg {
+      height: 6px;
+      background: var(--bg-dark);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    /* Day Header Divider */
+    .day-badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--blue);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin: 6px 0 12px -6px;
+    }
+
+    /* Timeline Items */
+    .timeline {
+      position: relative;
+      padding-left: 16px;
+      border-left: 2px dashed var(--border);
+      margin-left: 6px;
+    }
+
+    .stop-card {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 13px;
+      margin-bottom: 12px;
+      transition: transform 0.15s, border-color 0.2s;
+    }
+
+    .stop-card.completed {
+      border-color: var(--primary);
+      background: linear-gradient(180deg, rgba(16, 224, 112, 0.08) 0%, var(--bg-card) 100%);
+    }
+
+    .stop-dot {
+      position: absolute;
+      left: -23px;
+      top: 16px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2px solid var(--bg-dark);
+    }
+
+    .stop-card.completed .stop-dot {
+      background: var(--primary);
+    }
+
+    .stop-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .stop-time {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(251, 191, 36, 0.12);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .stop-price {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stop-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 3px;
+      cursor: pointer;
+    }
+
+    .stop-host {
+      font-size: 11.5px;
+      color: var(--blue);
+      margin-bottom: 2px;
+      font-weight: 600;
+    }
+
+    .stop-address {
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .stop-footer {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      flex: 1;
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-decoration: none;
+    }
+
+    .btn-detail {
+      background: var(--bg-surface);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      flex: 0.75;
+    }
+
+    .btn-nav-map {
+      background: #163b45;
+      color: var(--blue);
+    }
+
+    .btn-qr-scan {
+      background: rgba(16, 224, 112, 0.15);
+      color: var(--primary);
+      border: 1px solid rgba(16, 224, 112, 0.4);
+    }
+
+    .btn-qr-scan.done {
+      background: var(--primary);
+      color: #022c16;
+    }
+
+    /* Digital Passport & QR Tab */
+    .passport-card {
+      background: linear-gradient(135deg, #0e333b 0%, #071d22 100%);
+      border: 1px solid var(--primary);
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 25px rgba(16, 224, 112, 0.12);
+    }
+
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+      max-height: 330px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .stamp-slot {
+      background: var(--bg-dark);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 9px 4px;
+      text-align: center;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .stamp-slot.unlocked {
+      border: 1px solid var(--primary);
+      background: rgba(16, 224, 112, 0.1);
+      color: #fff;
+    }
+
+    .stamp-icon {
+      font-size: 22px;
+      display: block;
+      margin-bottom: 3px;
+      filter: grayscale(100%);
+      opacity: 0.35;
+    }
+
+    .stamp-slot.unlocked .stamp-icon {
+      filter: none;
+      opacity: 1;
+    }
+
+    /* Rewards Store & My Vouchers */
+    .sub-tabs {
+      display: flex;
+      background: var(--bg-surface);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .sub-tab-btn {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .sub-tab-btn.active {
+      background: var(--bg-card);
+      color: var(--primary);
+    }
+
+    .reward-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .reward-emoji {
+      width: 46px;
+      height: 46px;
+      background: var(--bg-surface);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .reward-body {
+      flex: 1;
+    }
+
+    .reward-body h4 {
+      font-size: 13px;
+      color: #fff;
+      margin-bottom: 3px;
+    }
+
+    .reward-body p {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .reward-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .btn-exchange {
+      background: var(--gold);
+      color: #1c1300;
+      border: none;
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-exchange:disabled {
+      background: #1e353b;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    /* Filter Pills & Search in Directory Tab */
+    .filter-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .filter-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-pill {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: rgba(16, 224, 112, 0.16);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .search-box {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--primary);
+    }
+
+    .host-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .host-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .badge-verified {
+      background: rgba(16, 224, 112, 0.15);
+      color: var(--primary);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 430px;
+      background: rgba(12, 33, 38, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px calc(10px + env(safe-area-inset-bottom));
+      z-index: 100;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background: rgba(16, 224, 112, 0.12);
+    }
+
+    .nav-btn span.ico {
+      font-size: 19px;
+    }
+
+    /* Bottom Sheet & Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 18px;
+    }
+
+    .modal-overlay.sheet-mode {
+      align-items: flex-end;
+      padding: 0;
+    }
+
+    .modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--primary);
+      border-radius: 20px;
+      padding: 20px;
+      width: 100%;
+      max-width: 350px;
+      text-align: center;
+    }
+
+    .bottom-sheet {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--primary);
+      border-radius: 24px 24px 0 0;
+      padding: 20px 18px 28px;
+      width: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      animation: slideSheet 0.25s ease-out;
+    }
+
+    @keyframes slideSheet {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 4px;
+      margin: 0 auto 14px;
+    }
+
+    .scanner-frame {
+      width: 170px;
+      height: 170px;
+      margin: 14px auto;
+      border: 2px solid var(--primary);
+      border-radius: 16px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #041013;
+      overflow: hidden;
+    }
+
+    .scan-line {
+      position: absolute;
+      width: 100%;
+      height: 3px;
+      background: var(--primary);
+      box-shadow: 0 0 12px var(--primary);
+      animation: scanMove 1.8s infinite linear;
+    }
+
+    @keyframes scanMove {
+      0% { top: 5%; }
+      50% { top: 92%; }
+      100% { top: 5%; }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary);
+      color: #022c16;
+      padding: 9px 16px;
+      border-radius: 25px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+      z-index: 1000;
+      display: none;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Màn hình khởi động -->
+<div id="splashScreen">
+  <div class="splash-icon">🌿</div>
+  <h2 style="font-size: 18px; font-weight: 800; margin-top: 14px; letter-spacing: 0.5px;">LOCAL EXPERIENCE</h2>
+  <p style="font-size: 12px; color: var(--primary); margin-top: 4px;">28 Điểm Du lịch & Ẩm thực Thật • Quảng Ngãi</p>
+  <div class="splash-loader"><div class="splash-bar"></div></div>
+</div>
+
+<div class="app-shell">
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-logo">🌿</div>
+      <div class="brand-text">
+        <h1>LOCAL EXPERIENCE</h1>
+        <span>📍 Quảng Ngãi • 🌱 <b id="co2Display">1.2</b>kg CO₂</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="pill-points" onclick="goTab('rewards')">🪙 <span id="ptsDisplay">150</span></div>
+      <button class="btn-icon-top" title="Chia sẻ lịch trình" onclick="shareTrip()">📤</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- VIEW 1: AI LỊCH TRÌNH & BẢN ĐỒ -->
+  <main id="view-plan" class="view-section active">
+    <div class="card">
+      <div class="section-title">
+        <span>🎯 Thiết lập chuyến đi</span>
+        <span style="font-size: 11px; color: var(--primary); font-weight: 600;">28 Địa điểm thật</span>
+      </div>
+
+      <div class="form-row">
+        <label>Ngân sách dự kiến (Tự động cập nhật khi nhập):</label>
+        <div class="budget-input-wrap">
+          <input type="number" id="inputBudget" value="400000" min="30000" step="10000" placeholder="VD: 400000" oninput="onBudgetTyped()" />
+          <span class="currency-tag">VNĐ</span>
+        </div>
+        <div class="chip-group">
+          <button class="chip" data-val="150000" onclick="quickBudget(150000, this)">150k</button>
+          <button class="chip selected" data-val="400000" onclick="quickBudget(400000, this)">400k</button>
+          <button class="chip" data-val="700000" onclick="quickBudget(700000, this)">700k</button>
+          <button class="chip" data-val="1200000" onclick="quickBudget(1200000, this)">1.2 Tr</button>
+          <button class="chip" data-val="2000000" onclick="quickBudget(2000000, this)">2 Triệu</button>
+        </div>
+      </div>
+
+      <div class="grid-2 form-row">
+        <div>
+          <label>Gu trải nghiệm:</label>
+          <select id="inputTheme" onchange="buildItinerary(false)">
+            <option value="all">🌈 Trọn vẹn bản địa</option>
+            <option value="food">🍜 Ẩm thực gia truyền</option>
+            <option value="sea">🌊 Biển đảo & Gành đá</option>
+            <option value="eco">🌳 Suối thác & Sinh thái</option>
+            <option value="craft">🏛️ Di tích & Làng nghề</option>
+          </select>
+        </div>
+        <div>
+          <label>Quỹ thời gian:</label>
+          <select id="inputDuration" onchange="buildItinerary(false)">
+            <option value="half">🌤️ Nửa ngày (3 điểm)</option>
+            <option value="full" selected>☀️ Trọn 1 ngày (5-6 điểm)</option>
+            <option value="2days">🏕️ 2 Ngày 1 Đêm (9-10 điểm)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row-actions">
+        <button class="btn-primary" onclick="buildItinerary(true)">
+          <span>✨ Tạo lịch trình mới</span>
+        </button>
+        <button class="btn-shuffle" title="Đổi gợi ý khác cùng tầm tiền" onclick="buildItinerary(true)">🎲</button>
+      </div>
+    </div>
+
+    <!-- Bản đồ lộ trình tương tác -->
+    <div class="map-wrapper">
+      <div id="routeMap"></div>
+      <div class="map-controls">
+        <button class="map-pill-btn secondary" onclick="fitAllRouteMarkers()">🗺️ Toàn lộ trình</button>
+        <button class="map-pill-btn" onclick="locateUserGPS()">📍 Vị trí của tôi</button>
+      </div>
+    </div>
+
+    <!-- Thanh theo dõi ngân sách -->
+    <div class="budget-tracker">
+      <div class="budget-numbers">
+        <span>Tổng chi: <strong id="lblSpent" style="color: var(--primary);">0đ</strong> (<span id="lblCountStops">0</span> điểm)</span>
+        <span>Tiền dư: <strong id="lblLeft" style="color: var(--gold);">0đ</strong></span>
+      </div>
+      <div class="progress-bg">
+        <div id="budgetBar" class="progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Danh sách điểm dừng -->
+    <div id="itineraryTimeline" class="timeline"></div>
+  </main>
+
+  <!-- VIEW 2: HỘ CHIẾU SỐ & DẤU MỘC QR -->
+  <section id="view-passport" class="view-section">
+    <div class="passport-card">
+      <div style="font-size: 10.5px; letter-spacing: 1.5px; color: var(--primary); font-weight: 700;">DIGITAL GREEN PASSPORT</div>
+      <h2 style="font-size: 17px; margin: 4px 0;">HỘ CHIẾU DU LỊCH BẢN ĐỊA</h2>
+      <p style="font-size: 11.5px; color: var(--text-muted);">Mã định danh: <strong>#LE-QN-2026</strong> • Đã mở <strong id="stampProgressText" style="color: var(--gold);">0/28</strong> dấu mộc</p>
+
+      <div class="stamp-grid" id="stampGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">📊 Đóng góp cộng đồng của bạn</div>
+      <p style="font-size: 12.5px; color: var(--text-muted); line-height: 1.7;">
+        • Số điểm bản địa đã check-in: <strong id="statHosts" style="color: #fff;">0 điểm</strong><br>
+        • Lượng rác thải nhựa cắt giảm: <strong id="statPlastic" style="color: var(--primary);">0 chai nhựa</strong><br>
+        • Điểm xanh tích lũy hiện tại: <strong id="statPtsPassport" style="color: var(--gold);">150 điểm</strong>
+      </p>
+      <button onclick="resetDemoData()" style="margin-top: 12px; width: 100%; background: var(--bg-surface); border: 1px solid var(--border); color: var(--text-muted); padding: 8px; border-radius: 10px; font-size: 11.5px; cursor: pointer;">
+        🔄 Đặt lại dữ liệu Demo ban đầu
+      </button>
+    </div>
+  </section>
+
+  <!-- VIEW 3: ĐỔI THƯỞNG & VOUCHER CỦA TÔI -->
+  <section id="view-rewards" class="view-section">
+    <div class="sub-tabs">
+      <button class="sub-tab-btn active" onclick="switchRewardSub('store', this)">🎁 Kho Quà Đổi Thưởng</button>
+      <button class="sub-tab-btn" onclick="switchRewardSub('myvouchers', this)">🎟️ Túi Quà Của Tôi (<span id="voucherCount">0</span>)</button>
+    </div>
+
+    <div id="rewardStoreList"></div>
+    <div id="myVouchersList" style="display: none;"></div>
+  </section>
+
+  <!-- VIEW 4: DANH BẠ 28 ĐỊA ĐIỂM THẬT QUẢNG NGÃI -->
+  <section id="view-hosts" class="view-section">
+    <input type="text" id="hostSearchInput" class="search-box" placeholder="🔍 Tìm tên quán, bãi biển, khu du lịch..." onkeyup="renderHosts()" />
+    <div class="filter-scroll" id="categoryFilterRow">
+      <button class="filter-pill active" onclick="setDirFilter('all', this)">Tất cả (28)</button>
+      <button class="filter-pill" onclick="setDirFilter('food', this)">🍜 Ẩm thực (8)</button>
+      <button class="filter-pill" onclick="setDirFilter('sea', this)">🌊 Biển đảo (7)</button>
+      <button class="filter-pill" onclick="setDirFilter('eco', this)">🌳 Sinh thái (7)</button>
+      <button class="filter-pill" onclick="setDirFilter('craft', this)">🏛️ Di sản & Nghề (6)</button>
+    </div>
+    <div id="hostsDirectory"></div>
+  </section>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-plan" onclick="goTab('plan')">
+      <span class="ico">🗺️</span>
+      <span>Lịch trình</span>
+    </button>
+    <button class="nav-btn" id="nav-passport" onclick="goTab('passport')">
+      <span class="ico">🛂</span>
+      <span>Hộ chiếu</span>
+    </button>
+    <button class="nav-btn" id="nav-rewards" onclick="goTab('rewards')">
+      <span class="ico">🎁</span>
+      <span>Đổi thưởng</span>
+    </button>
+    <button class="nav-btn" id="nav-hosts" onclick="goTab('hosts')">
+      <span class="ico">🏡</span>
+      <span>Địa điểm (28)</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Bottom Sheet Chi tiết Địa điểm -->
+<div id="detailSheetOverlay" class="modal-overlay sheet-mode" onclick="closeDetailSheet(event)">
+  <div class="bottom-sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
+      <h3 id="sheetTitle" style="font-size: 16px; color: #fff; flex: 1;"></h3>
+      <span id="sheetPrice" style="font-size: 15px; font-weight: 800; color: var(--primary); margin-left: 10px;"></span>
+    </div>
+    <div id="sheetHost" style="font-size: 12.5px; color: var(--blue); font-weight: 600; margin-bottom: 4px;"></div>
+    <div id="sheetAddress" style="font-size: 11.5px; color: #cbd5e1; margin-bottom: 10px;"></div>
+    <p id="sheetDesc" style="font-size: 12.5px; color: var(--text-muted); line-height: 1.5; background: var(--bg-dark); padding: 12px; border-radius: 12px; margin-bottom: 12px;"></p>
+    <div style="display: flex; gap: 8px; margin-bottom: 14px; font-size: 11.5px;">
+      <span style="background: rgba(16,224,112,0.12); color: var(--primary); padding: 5px 10px; border-radius: 8px; font-weight: 700;" id="sheetPts"></span>
+      <span style="background: rgba(56,189,248,0.12); color: var(--blue); padding: 5px 10px; border-radius: 8px; font-weight: 700;" id="sheetCo2"></span>
+    </div>
+    <div style="display: flex; gap: 10px;">
+      <a id="sheetMapBtn" href="#" target="_blank" class="btn-sm btn-nav-map" style="padding: 12px; font-size: 12.5px;">🧭 Chỉ đường Google Maps</a>
+      <button onclick="document.getElementById('detailSheetOverlay').style.display='none'" class="btn-sm" style="background: #1e353b; color: #fff; padding: 12px; font-size: 12.5px; flex: 0.4;">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Quét QR Xác Nhận -->
+<div id="qrModal" class="modal-overlay">
+  <div class="modal-box">
+    <h3 style="color: var(--primary); font-size: 16px;">📷 Quét mã QR tại điểm đến</h3>
+    <p id="qrModalPlace" style="font-size: 12px; color: var(--text-muted); margin-top: 4px;"></p>
+    <div class="scanner-frame">
+      <div class="scan-line"></div>
+      <span style="font-size: 46px;">📲</span>
+    </div>
+    <p style="font-size: 12px; color: var(--gold); margin-bottom: 14px;" id="qrModalRewardText"></p>
+    <div style="display: flex; gap: 10px;">
+      <button class="btn-sm" style="background: #1e353b; color: #fff; padding: 10px;" onclick="closeQrModal()">Đóng</button>
+      <button class="btn-sm" style="background: var(--primary); color: #022c16; padding: 10px;" onclick="confirmQrCheckin()">✅ Xác nhận Check-in</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // BỘ DỮ LIỆU 28 ĐỊA DANH DU LỊCH & ẨM THỰC THẬT TẠI QUẢNG NGÃI (Tọa độ GPS chuẩn)
+  const PLACES_DB = [
+    // === NHÓM 1: ẨM THỰC GIA TRUYỀN (8 ĐIỂM) ===
+    {
+      id: 1,
+      slot: "Sáng sớm",
+      title: "Ăn sáng Đặc sản Don Gáo Dừa Bà Cẩm",
+      host: "Don Gáo Dừa Bà Cẩm",
+      address: "Thôn Cổ Lũy Bắc, Xã Nghĩa Phú, TP. Quảng Ngãi",
+      desc: "Món Don sông Trà nấu ngọt thanh đựng trong gáo dừa mộc mạc, ăn kèm bánh tráng gạo nướng giòn rụm.",
+      price: 35000,
+      type: "food",
+      points: 35,
+      co2: 0.3,
+      stampIcon: "🍜",
+      stampName: "Don Bà Cẩm",
+      lat: 15.1352,
+      lng: 108.8794
+    },
+    {
+      id: 2,
+      slot: "Buổi sáng",
+      title: "Bún Cá Ngừ Um & Bánh Canh Chả Cá Thu",
+      host: "Quán Bún Cá Thu Ba Làng An",
+      address: "Đường Phan Đình Phùng, TP. Quảng Ngãi",
+      desc: "Nước dùng ninh từ xương cá biển tươi ngọt đậm đà, chả cá thu giã tay dai ngon truyền thống xứ Quảng.",
+      price: 40000,
+      type: "food",
+      points: 40,
+      co2: 0.3,
+      stampIcon: "🍲",
+      stampName: "Bún Cá Thu",
+      lat: 15.1205,
+      lng: 108.7982
+    },
+    {
+      id: 3,
+      slot: "Buổi trưa",
+      title: "Cơm Gà Xé Phay Gia Truyền Quảng Ngãi",
+      host: "Quán Cơm Gà Nhung",
+      address: "238 Nguyễn Nghiêm, TP. Quảng Ngãi",
+      desc: "Hạt cơm dẻo nấu nước luộc gà vàng ươm, thịt gà thả vườn xé phay trộn hành tây, rau răm và mắm gừng.",
+      price: 65000,
+      type: "food",
+      points: 50,
+      co2: 0.3,
+      stampIcon: "🍗",
+      stampName: "Cơm Gà Nhung",
+      lat: 15.1218,
+      lng: 108.7955
+    },
+    {
+      id: 4,
+      slot: "Buổi trưa",
+      title: "Thưởng thức Cá Bống Sông Trà Kho Tiêu",
+      host: "Nhà hàng Đặc sản Sông Trà",
+      address: "Đường Tôn Đức Thắng, Bờ Nam Sông Trà, TP. Quảng Ngãi",
+      desc: "Cá bống cát sông Trà kho tộ rim tiêu đen thơm lừng ăn kèm cơm trắng và canh chua rau tập tàng.",
+      price: 135000,
+      type: "food",
+      points: 75,
+      co2: 0.4,
+      stampIcon: "🐟",
+      stampName: "Cá Bống Sông Trà",
+      lat: 15.1315,
+      lng: 108.8032
+    },
+    {
+      id: 5,
+      slot: "Buổi chiều",
+      title: "Ăn vặt Ram Bắp & Bánh Xèo Sông Trà",
+      host: "Quán Ram Bắp Cô Vinh",
+      address: "Đường Nguyễn Trãi, TP. Quảng Ngãi",
+      desc: "Ram bắp non nếp dẻo chiên giòn rụm cuốn bánh tráng mỏng, rau sống vườn nhà và nước chấm tỏi ớt.",
+      price: 45000,
+      type: "food",
+      points: 45,
+      co2: 0.3,
+      stampIcon: "🌯",
+      stampName: "Ram Bắp",
+      lat: 15.1258,
+      lng: 108.7912
+    },
+    {
+      id: 6,
+      slot: "Chiều muộn",
+      title: "Mua sắm Đặc sản OCOP Quảng Ngãi Chính Hãng",
+      host: "Cửa hàng OCOP Quảng Ngãi",
+      address: "99 Lê Trung Đình, TP. Quảng Ngãi",
+      desc: "Đường phổi, mạch nha Thi Phổ, quế Trà Bồng, tỏi Lý Sơn đạt chuẩn OCOP có tem QR truy xuất nguồn gốc.",
+      price: 160000,
+      type: "food",
+      points: 80,
+      co2: 0.4,
+      stampIcon: "🛍️",
+      stampName: "Quà OCOP",
+      lat: 15.1235,
+      lng: 108.7988
+    },
+    {
+      id: 7,
+      slot: "Buổi tối",
+      title: "Hải sản Tươi Sống Cửa Biển Sa Kỳ",
+      host: "Làng Ẩm thực Biển Tịnh Kỳ",
+      address: "Xã Tịnh Kỳ, TP. Quảng Ngãi",
+      desc: "Thưởng thức mực lá hấp gừng, hàu nướng mỡ hành, nhum biển tươi ngon vừa đánh bắt tại cảng cá Tịnh Kỳ.",
+      price: 220000,
+      type: "food",
+      points: 100,
+      co2: 0.5,
+      stampIcon: "🦑",
+      stampName: "Hải Sản Tịnh Kỳ",
+      lat: 15.2095,
+      lng: 108.9165
+    },
+    {
+      id: 8,
+      slot: "Buổi tối",
+      title: "Ốc Hút & Chè Xoa Xoa Hạt Lựu Phố Đêm",
+      host: "Khu Ẩm thực Chợ Đêm Sông Trà",
+      address: "Đường Phạm Văn Đồng, TP. Quảng Ngãi",
+      desc: "Khám phá thiên đường ăn vặt đêm xứ Quảng với ốc hút xào sả ớt cay nồng và ly chè xoa xoa thanh mát.",
+      price: 55000,
+      type: "food",
+      points: 45,
+      co2: 0.3,
+      stampIcon: "🍧",
+      stampName: "Chè Xoa Xoa",
+      lat: 15.1192,
+      lng: 108.8045
+    },
+
+    // === NHÓM 2: BIỂN ĐẢO & GÀNH ĐÁ (7 ĐIỂM) ===
+    {
+      id: 9,
+      slot: "Buổi sáng",
+      title: "Tắm biển & Dạo rừng dương Bãi Biển Mỹ Khê",
+      host: "Khu du lịch Biển Mỹ Khê",
+      address: "Xã Tịnh Khê, TP. Quảng Ngãi",
+      desc: "Bãi biển hình trăng khuyết dài 7km cát trắng mịn, tham gia chiến dịch nhặt rác bãi biển đổi quà xanh.",
+      price: 50000,
+      type: "sea",
+      points: 55,
+      co2: 0.6,
+      stampIcon: "🏖️",
+      stampName: "Biển Mỹ Khê",
+      lat: 15.1765,
+      lng: 108.9022
+    },
+    {
+      id: 10,
+      slot: "Buổi sáng",
+      title: "Check-in Bãi Đá Núi Lửa Cổ Gành Yến",
+      host: "Danh thắng Gành Yến Bình Hải",
+      address: "Thôn Thanh Thủy, Xã Bình Hải, Bình Sơn, Quảng Ngãi",
+      desc: "Trầm tích đá núi lửa triệu năm xếp tầng độc đáo bên bờ biển và mô hình bảo tồn rạn san hô cộng đồng.",
+      price: 85000,
+      type: "sea",
+      points: 75,
+      co2: 0.7,
+      stampIcon: "🌋",
+      stampName: "Gành Yến",
+      lat: 15.3095,
+      lng: 108.8435
+    },
+    {
+      id: 11,
+      slot: "Buổi trưa",
+      title: "Ngắm Vịnh Dung Quất & Mũi Ba Làng An",
+      host: "Hải đăng Ba Làng An",
+      address: "Xã Bình Châu, Huyện Bình Sơn, Quảng Ngãi",
+      desc: "Mũi đất nhô ra biển với vách đá trầm tích hình vòng cung tuyệt đẹp, nơi gần đảo Lý Sơn nhất trên đất liền.",
+      price: 75000,
+      type: "sea",
+      points: 70,
+      co2: 0.6,
+      stampIcon: "🗼",
+      stampName: "Ba Làng An",
+      lat: 15.2392,
+      lng: 108.9385
+    },
+    {
+      id: 12,
+      slot: "Buổi chiều",
+      title: "Khám phá Biển Khe Hai & Rừng Phi Lao",
+      host: "Bãi biển Khe Hai",
+      address: "Xã Bình Thạnh, Huyện Bình Sơn, Quảng Ngãi",
+      desc: "Bãi biển hoang sơ yên bình với rặng phi lao xanh ngát, trải nghiệm kéo lưới rùng cùng ngư dân địa phương.",
+      price: 90000,
+      type: "sea",
+      points: 75,
+      co2: 0.7,
+      stampIcon: "🌴",
+      stampName: "Biển Khe Hai",
+      lat: 15.3885,
+      lng: 108.7712
+    },
+    {
+      id: 13,
+      slot: "Chiều muộn",
+      title: "Ngắm Hoàng Hôn Bãi Biển Minh Tân",
+      host: "Biển Minh Tân Đức Minh",
+      address: "Xã Đức Minh, Huyện Mộ Đức, Quảng Ngãi",
+      desc: "Bãi biển trải dài thơ mộng với những chiếc thuyền thúng neo đậu, không khí trong lành và hải sản dân dã.",
+      price: 45000,
+      type: "sea",
+      points: 50,
+      co2: 0.5,
+      stampIcon: "🌅",
+      stampName: "Biển Minh Tân",
+      lat: 14.9562,
+      lng: 108.9185
+    },
+    {
+      id: 14,
+      slot: "Cả ngày",
+      title: "Khám phá Biển Sa Huỳnh & Đồng Muối Truyền Thống",
+      host: "KDL Biển Sa Huỳnh & Làng Muối",
+      address: "Phường Phổ Thạnh, TX. Đức Phổ, Quảng Ngãi",
+      desc: "Bãi biển cát vàng óng ánh kết hợp trải nghiệm làm muối thủ công truyền thống cùng diêm dân Sa Huỳnh.",
+      price: 250000,
+      type: "sea",
+      points: 115,
+      co2: 0.9,
+      stampIcon: "🧂",
+      stampName: "Sa Huỳnh",
+      lat: 14.6645,
+      lng: 109.0562
+    },
+    {
+      id: 15,
+      slot: "Cả ngày",
+      title: "Hành trình Xanh Đảo Lý Sơn (Cổng Tò Vò - Hang Câu)",
+      host: "Cảng Sa Kỳ - Đảo Lý Sơn",
+      address: "Huyện đảo Lý Sơn, Quảng Ngãi",
+      desc: "Vương quốc tỏi Lý Sơn, ngắm hoàng hôn Cổng Tò Vò, chèo SUP tại Hang Câu với tour du lịch không rác thải nhựa.",
+      price: 490000,
+      type: "sea",
+      points: 180,
+      co2: 1.4,
+      stampIcon: "🏝️",
+      stampName: "Đảo Lý Sơn",
+      lat: 15.3785,
+      lng: 109.1182
+    },
+
+    // === NHÓM 3: SUỐI THÁC & SINH THÁI (7 ĐIỂM) ===
+    {
+      id: 16,
+      slot: "Sáng sớm",
+      title: "Cà phê Sân Vườn Xanh Hương Bưởi",
+      host: "Cà Phê Sân Vườn Hương Bưởi",
+      address: "Khối 7B, Thị trấn La Hà, Tư Nghĩa, Quảng Ngãi",
+      desc: "Không gian vườn cây ăn trái xanh mát bên dòng sông Vệ, phục vụ cà phê rang mộc bằng ly thủy tinh tái sử dụng.",
+      price: 35000,
+      type: "eco",
+      points: 35,
+      co2: 0.4,
+      stampIcon: "☕",
+      stampName: "Hương Bưởi",
+      lat: 15.0845,
+      lng: 108.8188
+    },
+    {
+      id: 17,
+      slot: "Buổi sáng",
+      title: "Dạo chơi Rừng Dừa Nước Tịnh Khê",
+      host: "Khu Sinh thái Rừng Dừa Nước Tịnh Khê",
+      address: "Xã Tịnh Khê, TP. Quảng Ngãi",
+      desc: "Chèo thuyền thúng len lỏi qua rừng dừa nước xanh mát trên sông Kinh Giang, nghe kể chuyện lịch sử vùng cửa biển.",
+      price: 80000,
+      type: "eco",
+      points: 65,
+      co2: 0.7,
+      stampIcon: "🛶",
+      stampName: "Rừng Dừa Nước",
+      lat: 15.1712,
+      lng: 108.8945
+    },
+    {
+      id: 18,
+      slot: "Buổi trưa",
+      title: "Trải nghiệm Vườn Trái Cây Làng Bình Thành",
+      host: "HTX Du lịch Cộng đồng Bình Thành",
+      address: "Xã Hành Nhân, Huyện Nghĩa Hành, Quảng Ngãi",
+      desc: "Hái bưởi da xanh, chôm chôm tại vườn cùng nông dân, trải nghiệm đan lát thủ công và thưởng thức bánh quê.",
+      price: 95000,
+      type: "eco",
+      points: 70,
+      co2: 0.6,
+      stampIcon: "🍊",
+      stampName: "Bình Thành",
+      lat: 15.0353,
+      lng: 108.7398
+    },
+    {
+      id: 19,
+      slot: "Buổi trưa",
+      title: "Tắm suối & Ăn trưa rừng tại KDL Sinh Thái Suối Chí",
+      host: "Khu Du Lịch Sinh Thái Suối Chí",
+      address: "Xã Hành Tín Đông, Huyện Nghĩa Hành, Quảng Ngãi",
+      desc: "Hệ thống thác nước tự nhiên giữa đại ngàn Trường Sơn, dùng bữa trưa gà đồi nướng và rau dớn rừng hữu cơ.",
+      price: 180000,
+      type: "eco",
+      points: 95,
+      co2: 0.9,
+      stampIcon: "🌲",
+      stampName: "Suối Chí",
+      lat: 14.9239,
+      lng: 108.8162
+    },
+    {
+      id: 20,
+      slot: "Buổi chiều",
+      title: "Chinh phục Thác Trắng Minh Long Hùng Vĩ",
+      host: "Khu Du lịch Thác Trắng Minh Long",
+      address: "Xã Thanh An, Huyện Minh Long, Quảng Ngãi",
+      desc: "Ngọn thác cao hơn 40m đổ xuống hồ nước xanh ngọc bích giữa núi rừng, giao lưu văn hóa cồng chiêng đồng bào Hrê.",
+      price: 160000,
+      type: "eco",
+      points: 90,
+      co2: 0.8,
+      stampIcon: "🏞️",
+      stampName: "Thác Trắng",
+      lat: 14.9455,
+      lng: 108.6682
+    },
+    {
+      id: 21,
+      slot: "Buổi chiều",
+      title: "Khám phá Hồ Nước Trong & Rừng Nguyên Sinh",
+      host: "Hồ Nước Trong Tây Trà",
+      address: "Xã Trà Phong, Huyện Trà Bồng, Quảng Ngãi",
+      desc: "Công trình thủy lợi giữa núi rừng xanh thẳm, khí hậu mát mẻ quanh năm và khám phá văn hóa người Cor.",
+      price: 120000,
+      type: "eco",
+      points: 80,
+      co2: 0.8,
+      stampIcon: "💧",
+      stampName: "Hồ Nước Trong",
+      lat: 15.1645,
+      lng: 108.4582
+    },
+    {
+      id: 22,
+      slot: "Chiều muộn",
+      title: "Đón hoàng hôn tại Công Viên Núi Thiên Bút",
+      host: "Danh thắng Núi Thiên Bút",
+      address: "Phường Nghĩa Chánh, TP. Quảng Ngãi",
+      desc: "Ngọn núi mang hình dáng ngòi bút khổng lồ giữa lòng thành phố, không gian xanh lý tưởng để đi bộ thư giãn.",
+      price: 30000,
+      type: "eco",
+      points: 35,
+      co2: 0.4,
+      stampIcon: "⛰️",
+      stampName: "Núi Thiên Bút",
+      lat: 15.1112,
+      lng: 108.7945
+    },
+
+    // === NHÓM 4: DI TÍCH & LÀNG NGHỀ (6 ĐIỂM) ===
+    {
+      id: 23,
+      slot: "Buổi sáng",
+      title: "Viếng Chùa Thiên Ấn & Mộ Cụ Huỳnh Thúc Kháng",
+      host: "Thắng cảnh Núi Thiên Ấn",
+      address: "Xã Tịnh Ấn Đông, TP. Quảng Ngãi",
+      desc: "Ngôi chùa cổ hơn 300 năm trên đỉnh núi Thiên Ấn nhìn xuống dòng sông Trà Khúc uốn lượn hùng vĩ.",
+      price: 30000,
+      type: "craft",
+      points: 40,
+      co2: 0.4,
+      stampIcon: "⛩️",
+      stampName: "Núi Thiên Ấn",
+      lat: 15.1469,
+      lng: 108.8185
+    },
+    {
+      id: 24,
+      slot: "Buổi sáng",
+      title: "Tìm hiểu lịch sử tại Khu Chứng Tích Sơn Mỹ",
+      host: "Khu Chứng tích Sơn Mỹ",
+      address: "Xã Tịnh Khê, TP. Quảng Ngãi",
+      desc: "Di tích lịch sử quốc gia đặc biệt mang thông điệp hòa bình, không gian cây xanh trang nghiêm và bảo tàng tư liệu quý.",
+      price: 40000,
+      type: "craft",
+      points: 45,
+      co2: 0.4,
+      stampIcon: "🕊️",
+      stampName: "Sơn Mỹ",
+      lat: 15.1778,
+      lng: 108.8825
+    },
+    {
+      id: 25,
+      slot: "Buổi trưa",
+      title: "Viếng Khu Lưu Niệm Cố Thủ Tướng Phạm Văn Đồng",
+      host: "Khu lưu niệm Phạm Văn Đồng",
+      address: "Xã Đức Tân, Huyện Mộ Đức, Quảng Ngãi",
+      desc: "Không gian nhà lưu niệm giản dị rợp bóng cây xanh, lưu giữ nhiều hiện vật quý về cuộc đời nhà lãnh đạo xứ Quảng.",
+      price: 35000,
+      type: "craft",
+      points: 45,
+      co2: 0.4,
+      stampIcon: "🏛️",
+      stampName: "Khu Lưu Niệm",
+      lat: 14.9612,
+      lng: 108.8845
+    },
+    {
+      id: 26,
+      slot: "Buổi chiều",
+      title: "Khám phá Di tích Thành Cổ Châu Sa",
+      host: "Di tích Thành cổ Châu Sa",
+      address: "Xã Tịnh Châu, TP. Quảng Ngãi",
+      desc: "Tòa thành đất Chămpa cổ kính duy nhất còn dấu tích rõ nét tại Quảng Ngãi, bao quanh bởi đồng lúa xanh yên bình.",
+      price: 45000,
+      type: "craft",
+      points: 50,
+      co2: 0.5,
+      stampIcon: "🧱",
+      stampName: "Châu Sa",
+      lat: 15.1610,
+      lng: 108.8551
+    },
+    {
+      id: 27,
+      slot: "Buổi chiều",
+      title: "Trải nghiệm Làng Gốm Cổ Mỹ Thiện",
+      host: "Làng nghề Gốm Mỹ Thiện",
+      address: "Thị trấn Châu Ổ, Huyện Bình Sơn, Quảng Ngãi",
+      desc: "Làng gốm truyền thống hơn 200 năm tuổi, tự tay chuốt gốm đất nung cùng nghệ nhân và mang sản phẩm về làm kỷ niệm.",
+      price: 90000,
+      type: "craft",
+      points: 75,
+      co2: 0.6,
+      stampIcon: "🏺",
+      stampName: "Gốm Mỹ Thiện",
+      lat: 15.3025,
+      lng: 108.7632
+    },
+    {
+      id: 28,
+      slot: "Chiều muộn",
+      title: "Tham quan Làng Chiếu Cói Nghĩa Hòa",
+      host: "Làng nghề Dệt Chiếu Nghĩa Hòa",
+      address: "Xã Nghĩa Hòa, Huyện Tư Nghĩa, Quảng Ngãi",
+      desc: "Tìm hiểu quy trình nhuộm cói tự nhiên và dệt chiếu thủ công truyền thống bền đẹp thân thiện với môi trường.",
+      price: 60000,
+      type: "craft",
+      points: 60,
+      co2: 0.5,
+      stampIcon: "🧶",
+      stampName: "Chiếu Nghĩa Hòa",
+      lat: 15.1022,
+      lng: 108.8685
+    }
+  ];
+
+  const REWARDS_DB = [
+    { id: 201, emoji: "🍜", name: "Voucher Giảm 20.000đ tại Don Gáo Dừa Bà Cẩm", desc: "Áp dụng trực tiếp khi ăn tại Thôn Cổ Lũy Bắc, Nghĩa Phú, Quảng Ngãi.", cost: 100 },
+    { id: 202, emoji: "☕", name: "Miễn phí 1 Ly Nước tại Cà Phê Hương Bưởi", desc: "Đổi 1 đồ uống bất kỳ khi mang theo bình cá nhân tại La Hà, Tư Nghĩa.", cost: 150 },
+    { id: 203, emoji: "🌯", name: "Combo Ram Bắp + Nước Mát 0đ tại Quán Cô Vinh", desc: "Dành cho du khách có từ 3 dấu mộc trên Hộ chiếu Du lịch Xanh.", cost: 200 },
+    { id: 204, emoji: "🛍️", name: "Giảm 15% Đặc sản tại Cửa hàng OCOP Quảng Ngãi", desc: "Áp dụng cho hóa đơn mua quà đặc sản tại 99 Lê Trung Đình, TP. Quảng Ngãi.", cost: 250 },
+    { id: 205, emoji: "🌳", name: "Vé Vào Cổng KDL Sinh Thái Suối Chí 0đ", desc: "Miễn phí vé tham quan Suối Chí (Nghĩa Hành) dành cho Đại sứ Du lịch Xanh.", cost: 350 }
+  ];
+
+  let appState = JSON.parse(localStorage.getItem('localExpStateV9')) || {
+    points: 150,
+    co2: 1.2,
+    checkedIds: [],
+    redeemedVouchers: []
+  };
+
+  let pendingCheckinPlace = null;
+  let mapInstance = null;
+  let mapLayerGroup = null;
+  let userMarker = null;
+  let currentChosenList = [];
+  let currentDirFilter = 'all';
+  let typingTimer = null;
+
+  function saveState() {
+    localStorage.setItem('localExpStateV9', JSON.stringify(appState));
+    updateHeaderStats();
+  }
+
+  function formatMoney(num) {
+    return num.toLocaleString('vi-VN') + 'đ';
+  }
+
+  function showToast(text) {
+    const t = document.getElementById('toast');
+    t.innerText = text;
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 2800);
+  }
+
+  function updateHeaderStats() {
+    document.getElementById('ptsDisplay').innerText = appState.points;
+    document.getElementById('co2Display').innerText = appState.co2.toFixed(1);
+    document.getElementById('statPtsPassport').innerText = appState.points + ' điểm';
+    document.getElementById('statHosts').innerText = appState.checkedIds.length + ' điểm';
+    document.getElementById('statPlastic').innerText = (appState.checkedIds.length * 2) + ' chai nhựa';
+    document.getElementById('stampProgressText').innerText = `${appState.checkedIds.length}/${PLACES_DB.length}`;
+    document.getElementById('voucherCount').innerText = appState.redeemedVouchers.length;
+  }
+
+  function initMap() {
+    if (typeof L === 'undefined') return;
+    mapInstance = L.map('routeMap', { zoomControl: false }).setView([15.1100, 108.8200], 11);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      className: 'dark-osm-tiles',
+      attribution: '&copy; OpenStreetMap'
+    }).addTo(mapInstance);
+    mapLayerGroup = L.layerGroup().addTo(mapInstance);
+  }
+
+  function fitAllRouteMarkers() {
+    if (!mapInstance || currentChosenList.length === 0) return;
+    const coords = currentChosenList.map(p => [p.lat, p.lng]);
+    mapInstance.fitBounds(L.latLngBounds(coords), { padding: [30, 30] });
+  }
+
+  function locateUserGPS() {
+    if (!navigator.geolocation) {
+      showToast("Trình duyệt không hỗ trợ định vị GPS");
+      return;
+    }
+    showToast("📡 Đang xác định vị trí GPS của bạn...");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords;
+        if (userMarker) mapInstance.removeLayer(userMarker);
+        const meIcon = L.divIcon({
+          html: `<div style="background:#38bdf8;width:16px;height:16px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 14px #38bdf8;"></div>`,
+          className: '',
+          iconSize: [16, 16]
+        });
+        userMarker = L.marker([latitude, longitude], { icon: meIcon })
+          .bindPopup("<b>📍 Vị trí hiện tại của bạn</b>")
+          .addTo(mapInstance)
+          .openPopup();
+        mapInstance.setView([latitude, longitude], 13);
+      },
+      () => {
+        showToast("⚠️ Vui lòng bật GPS trên thiết bị để định vị!");
+      }
+    );
+  }
+
+  function updateMapRoute(places) {
+    if (!mapInstance || !mapLayerGroup) return;
+    mapLayerGroup.clearLayers();
+    if (places.length === 0) return;
+
+    const coords = [];
+    places.forEach((p, idx) => {
+      coords.push([p.lat, p.lng]);
+      const markerHtml = `<div style="background:#10e070;color:#022c16;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;border:2px solid #fff;box-shadow:0 0 10px #10e070;">${idx + 1}</div>`;
+      const customIcon = L.divIcon({ html: markerHtml, className: '', iconSize: [24, 24] });
+
+      L.marker([p.lat, p.lng], { icon: customIcon })
+        .bindPopup(`<b>${idx + 1}. ${p.host}</b><br><span style="font-size:11px;">${p.address}</span><br><span style="color:#059669;font-weight:bold;">Chi phí: ${formatMoney(p.price)}</span>`)
+        .addTo(mapLayerGroup);
+    });
+
+    if (coords.length > 1) {
+      L.polyline(coords, { color: '#10e070', weight: 3, dashArray: '6, 6' }).addTo(mapLayerGroup);
+    }
+    mapInstance.fitBounds(L.latLngBounds(coords), { padding: [30, 30] });
+  }
+
+  function onBudgetTyped() {
+    const val = parseInt(document.getElementById('inputBudget').value) || 0;
+    document.querySelectorAll('.chip').forEach(c => {
+      c.classList.toggle('selected', parseInt(c.dataset.val) === val);
+    });
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(() => buildItinerary(false), 250);
+  }
+
+  function quickBudget(amount, btn) {
+    document.getElementById('inputBudget').value = amount;
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+    btn.classList.add('selected');
+    buildItinerary(false);
+  }
+
+  function getGoogleMapsUrl(place) {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.host + ', ' + place.address)}`;
+  }
+
+  function shuffleArray(arr) {
+    let copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  // THUẬT TOÁN TẠO LỘ TRÌNH THÔNG MINH THEO GU & TỐI ƯU NGÂN SÁCH (ĐÃ SỬA TRIỆT ĐỂ)
+  function buildItinerary(isShuffled = false) {
+    const budget = parseInt(document.getElementById('inputBudget').value) || 0;
+    const theme = document.getElementById('inputTheme').value;
+    const duration = document.getElementById('inputDuration').value;
+    const maxStops = duration === 'half' ? 3 : (duration === 'full' ? 6 : 9);
+
+    const timelineEl = document.getElementById('itineraryTimeline');
+
+    if (budget < 30000) {
+      timelineEl.innerHTML = `<div class="card" style="border-color: var(--danger); color: var(--danger); font-size: 13px;">⚠️ Ngân sách tối thiểu từ 30.000đ để bắt đầu trải nghiệm bản địa!</div>`;
+      document.getElementById('lblSpent').innerText = '0đ';
+      document.getElementById('lblLeft').innerText = formatMoney(budget);
+      document.getElementById('lblCountStops').innerText = '0';
+      document.getElementById('budgetBar').style.width = '0%';
+      currentChosenList = [];
+      updateMapRoute([]);
+      return;
+    }
+
+    let chosen = [];
+    let spent = 0;
+
+    if (theme === 'all') {
+      // Nếu chọn "Trọn vẹn bản địa": Cân bằng đa dạng giữa Ẩm thực + Biển + Sinh thái + Di tích
+      let foodPool = shuffleArray(PLACES_DB.filter(p => p.type === 'food'));
+      let seaPool = shuffleArray(PLACES_DB.filter(p => p.type === 'sea'));
+      let ecoPool = shuffleArray(PLACES_DB.filter(p => p.type === 'eco'));
+      let craftPool = shuffleArray(PLACES_DB.filter(p => p.type === 'craft'));
+
+      if (!isShuffled) {
+        const sorter = (a, b) => budget >= 500000 ? (b.price - a.price) : (a.price - b.price);
+        foodPool.sort(sorter);
+        seaPool.sort(sorter);
+        ecoPool.sort(sorter);
+        craftPool.sort(sorter);
+      }
+
+      // Lấy xen kẽ từng nhóm để lộ trình thực sự phong phú
+      const pools = [foodPool, seaPool, ecoPool, craftPool, foodPool, seaPool, ecoPool, craftPool, foodPool];
+      for (let pool of pools) {
+        if (chosen.length >= maxStops) break;
+        const candidate = pool.find(item => !chosen.some(c => c.id === item.id) && (spent + item.price <= budget));
+        if (candidate) {
+          chosen.push(candidate);
+          spent += candidate.price;
+        }
+      }
+    } else {
+      // Nếu chọn chuyên đề riêng (Ẩm thực / Biển / Sinh thái / Di tích):
+      // Lọc 100% đúng nhóm đó trước!
+      let primaryPool = PLACES_DB.filter(p => p.type === theme);
+      if (isShuffled) {
+        primaryPool = shuffleArray(primaryPool);
+      } else {
+        primaryPool.sort((a, b) => budget >= 500000 ? (b.price - a.price) : (a.price - b.price));
+      }
+
+      for (let item of primaryPool) {
+        if (chosen.length < maxStops && spent + item.price <= budget) {
+          chosen.push(item);
+          spent += item.price;
+        }
+      }
+
+      // Chỉ bổ sung thêm điểm phụ khi đi 2 Ngày 1 Đêm (9 điểm) mà nhóm chính chỉ có 6-7 điểm
+      if (duration === '2days' && chosen.length < maxStops) {
+        let extraPool = shuffleArray(PLACES_DB.filter(p => p.type !== theme));
+        for (let item of extraPool) {
+          if (chosen.length < maxStops && spent + item.price <= budget) {
+            chosen.push(item);
+            spent += item.price;
+          }
+        }
+      }
+    }
+
+    // Nâng cấp điểm dừng nếu tiền vẫn còn dư nhiều (> 80.000đ) trong cùng Gu trải nghiệm
+    if (budget - spent >= 80000) {
+      const upgradePool = theme === 'all'
+        ? PLACES_DB.filter(p => !chosen.some(c => c.id === p.id))
+        : PLACES_DB.filter(p => p.type === theme && !chosen.some(c => c.id === p.id));
+
+      for (let candidate of upgradePool) {
+        for (let i = 0; i < chosen.length; i++) {
+          const diff = candidate.price - chosen[i].price;
+          if (diff > 15000 && diff <= (budget - spent)) {
+            spent += diff;
+            chosen[i] = candidate;
+            break;
+          }
+        }
+      }
+    }
+
+    // Sắp xếp lại theo thứ tự khung giờ hợp lý trong ngày
+    const slotOrder = {
+      "Sáng sớm": 1,
+      "Buổi sáng": 2,
+      "Buổi trưa": 3,
+      "Buổi chiều": 4,
+      "Chiều muộn": 5,
+      "Buổi tối": 6,
+      "Cả ngày": 7
+    };
+    chosen.sort((a, b) => (slotOrder[a.slot] || 9) - (slotOrder[b.slot] || 9));
+    currentChosenList = chosen;
+
+    const percent = Math.min(100, Math.round((spent / budget) * 100));
+    document.getElementById('lblSpent').innerText = formatMoney(spent);
+    document.getElementById('lblLeft').innerText = formatMoney(budget - spent);
+    document.getElementById('lblCountStops').innerText = chosen.length;
+    document.getElementById('budgetBar').style.width = percent + '%';
+
+    timelineEl.innerHTML = '';
+    if (chosen.length === 0) {
+      timelineEl.innerHTML = `<div class="card" style="color:var(--text-muted); font-size:13px;">Ngân sách hiện tại chưa đủ cho các điểm thuộc chuyên đề này. Hãy tăng ngân sách hoặc chọn "Trọn vẹn bản địa".</div>`;
+      updateMapRoute([]);
+      return;
+    }
+
+    chosen.forEach((place, index) => {
+      if (duration === '2days' && index === 0) {
+        timelineEl.innerHTML += `<div class="day-badge">📅 NGÀY 1 • KHÁM PHÁ & TRẢI NGHIỆM BẢN ĐỊA</div>`;
+      } else if (duration === '2days' && index === 5) {
+        timelineEl.innerHTML += `<div class="day-badge">📅 NGÀY 2 • MỞ RỘNG HÀNH TRÌNH XANH</div>`;
+      }
+
+      const isChecked = appState.checkedIds.includes(place.id);
+      const mapHref = getGoogleMapsUrl(place);
+
+      timelineEl.innerHTML += `
+        <div class="stop-card ${isChecked ? 'completed' : ''}">
+          <div class="stop-dot"></div>
+          <div class="stop-header">
+            <span class="stop-time">Điểm ${index + 1} • ${place.slot}</span>
+            <span class="stop-price">${formatMoney(place.price)}</span>
+          </div>
+          <div class="stop-title" onclick="openDetailSheet(${place.id})">${place.title}</div>
+          <div class="stop-host">🏡 ${place.host}</div>
+          <div class="stop-address">📍 ${place.address}</div>
+          <div class="stop-footer">
+            <button class="btn-sm btn-detail" onclick="openDetailSheet(${place.id})">ℹ️ Chi tiết</button>
+            <a href="${mapHref}" target="_blank" class="btn-sm btn-nav-map">🧭 Maps</a>
+            <button class="btn-sm btn-qr-scan ${isChecked ? 'done' : ''}" onclick="openQrModal(${place.id})">
+              ${isChecked ? '✅ Đã đóng dấu' : '📷 Quét QR'}
+            </button>
+          </div>
+        </div>
+      `;
+    });
+
+    updateMapRoute(chosen);
+  }
+
+  function openDetailSheet(placeId) {
+    const p = PLACES_DB.find(item => item.id === placeId);
+    if (!p) return;
+    document.getElementById('sheetTitle').innerText = p.title;
+    document.getElementById('sheetPrice').innerText = formatMoney(p.price);
+    document.getElementById('sheetHost').innerText = '🏡 ' + p.host;
+    document.getElementById('sheetAddress').innerText = '📍 ' + p.address;
+    document.getElementById('sheetDesc').innerText = p.desc;
+    document.getElementById('sheetPts').innerText = `🪙 Thưởng +${p.points} điểm xanh`;
+    document.getElementById('sheetCo2').innerText = `🌱 Giảm ${p.co2} kg CO₂`;
+    document.getElementById('sheetMapBtn').href = getGoogleMapsUrl(p);
+    document.getElementById('detailSheetOverlay').style.display = 'flex';
+  }
+
+  function closeDetailSheet(e) {
+    if (e.target.id === 'detailSheetOverlay') {
+      document.getElementById('detailSheetOverlay').style.display = 'none';
+    }
+  }
+
+  function shareTrip() {
+    if (currentChosenList.length === 0) return;
+    const budget = parseInt(document.getElementById('inputBudget').value) || 0;
+    let text = `🌿 LỊCH TRÌNH DU LỊCH XANH QUẢNG NGÃI (Ngân sách ${formatMoney(budget)}):\n`;
+    currentChosenList.forEach((p, i) => {
+      text += `${i + 1}. [${p.slot}] ${p.host} (${formatMoney(p.price)})\n`;
+    });
+    text += `👉 Trải nghiệm tại Local Experience App!`;
+
+    if (navigator.share) {
+      navigator.share({ title: 'Lịch trình Du lịch Xanh Quảng Ngãi', text: text }).catch(() => {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(text);
+      showToast("📋 Đã sao chép lịch trình để gửi bạn bè!");
+    }
+  }
+
+  function openQrModal(placeId) {
+    const place = PLACES_DB.find(p => p.id === placeId);
+    if (!place) return;
+    if (appState.checkedIds.includes(placeId)) {
+      showToast("Bạn đã quét mã QR tại điểm này rồi!");
+      return;
+    }
+    pendingCheckinPlace = place;
+    document.getElementById('qrModalPlace').innerText = `${place.host} — ${place.address}`;
+    document.getElementById('qrModalRewardText').innerText = `Phần thưởng: +${place.points} điểm xanh & Dấu mộc "${place.stampName}"`;
+    document.getElementById('qrModal').style.display = 'flex';
+  }
+
+  function closeQrModal() {
+    document.getElementById('qrModal').style.display = 'none';
+    pendingCheckinPlace = null;
+  }
+
+  function confirmQrCheckin() {
+    if (!pendingCheckinPlace) return;
+    const p = pendingCheckinPlace;
+    appState.checkedIds.push(p.id);
+    appState.points += p.points;
+    appState.co2 += p.co2;
+    saveState();
+
+    closeQrModal();
+    showToast(`🎉 Nhận +${p.points} điểm & Dấu mộc ${p.stampName}!`);
+    buildItinerary(false);
+    renderPassport();
+    renderRewards();
+  }
+
+  function renderPassport() {
+    const grid = document.getElementById('stampGrid');
+    grid.innerHTML = '';
+    PLACES_DB.forEach(p => {
+      const unlocked = appState.checkedIds.includes(p.id);
+      grid.innerHTML += `
+        <div class="stamp-slot ${unlocked ? 'unlocked' : ''}">
+          <span class="stamp-icon">${p.stampIcon}</span>
+          <strong>${p.stampName}</strong><br>
+          <span style="font-size:9.5px;">${unlocked ? 'Đã xác thực' : 'Chưa mở'}</span>
+        </div>
+      `;
+    });
+  }
+
+  function renderRewards() {
+    const storeEl = document.getElementById('rewardStoreList');
+    storeEl.innerHTML = '';
+    REWARDS_DB.forEach(rw => {
+      const enough = appState.points >= rw.cost;
+      storeEl.innerHTML += `
+        <div class="reward-item">
+          <div class="reward-emoji">${rw.emoji}</div>
+          <div class="reward-body">
+            <h4>${rw.name}</h4>
+            <p>${rw.desc}</p>
+            <span class="reward-tag">🪙 ${rw.cost} điểm xanh</span>
+          </div>
+          <button class="btn-exchange" ${enough ? '' : 'disabled'} onclick="redeemItem(${rw.id})">
+            ${enough ? 'Đổi quà' : 'Thiếu điểm'}
+          </button>
+        </div>
+      `;
+    });
+
+    const myEl = document.getElementById('myVouchersList');
+    if (appState.redeemedVouchers.length === 0) {
+      myEl.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted); font-size:13px;">Bạn chưa đổi phần quà nào. Hãy check-in QR tại các điểm đến để tích điểm nhé!</div>`;
+    } else {
+      myEl.innerHTML = '';
+      appState.redeemedVouchers.forEach(v => {
+        myEl.innerHTML += `
+          <div class="reward-item" style="border-color: var(--primary);">
+            <div class="reward-emoji">${v.emoji}</div>
+            <div class="reward-body">
+              <h4>${v.name}</h4>
+              <p>Mã sử dụng tại cơ sở: <strong style="color:var(--primary);">${v.code}</strong></p>
+              <span class="reward-tag" style="color:#34d399;">✅ Sẵn sàng sử dụng</span>
+            </div>
+          </div>
+        `;
+      });
+    }
+  }
+
+  function redeemItem(rewardId) {
+    const rw = REWARDS_DB.find(r => r.id === rewardId);
+    if (!rw || appState.points < rw.cost) return;
+
+    appState.points -= rw.cost;
+    const randomCode = 'LE-' + Math.floor(100000 + Math.random() * 900000);
+    appState.redeemedVouchers.unshift({
+      emoji: rw.emoji,
+      name: rw.name,
+      code: randomCode
+    });
+
+    saveState();
+    renderRewards();
+    showToast(`🎁 Đổi thành công! Xem mã trong "Túi Quà Của Tôi"`);
+  }
+
+  function switchRewardSub(mode, btn) {
+    document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('rewardStoreList').style.display = mode === 'store' ? 'block' : 'none';
+    document.getElementById('myVouchersList').style.display = mode === 'myvouchers' ? 'block' : 'none';
+  }
+
+  function setDirFilter(cat, btn) {
+    currentDirFilter = cat;
+    document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderHosts();
+  }
+
+  function renderHosts() {
+    const keyword = (document.getElementById('hostSearchInput')?.value || '').toLowerCase().trim();
+    const el = document.getElementById('hostsDirectory');
+    el.innerHTML = '';
+
+    const filtered = PLACES_DB.filter(p => {
+      const matchCat = currentDirFilter === 'all' || p.type === currentDirFilter;
+      const matchKey = p.host.toLowerCase().includes(keyword) ||
+                       p.address.toLowerCase().includes(keyword) ||
+                       p.title.toLowerCase().includes(keyword);
+      return matchCat && matchKey;
+    });
+
+    if (filtered.length === 0) {
+      el.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted); font-size:13px;">Không tìm thấy địa điểm phù hợp.</div>`;
+      return;
+    }
+
+    filtered.forEach(p => {
+      el.innerHTML += `
+        <div class="host-card">
+          <div class="host-top">
+            <div>
+              <h4 style="font-size:14px; color:#fff;">${p.stampIcon} ${p.host}</h4>
+              <span style="font-size:11px; color:var(--blue);">📍 ${p.address}</span>
+            </div>
+            <span class="badge-verified">✔ Điểm thật</span>
+          </div>
+          <p style="font-size:12px; color:var(--text-muted); margin-top:6px;">${p.desc}</p>
+          <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:12px; font-weight:800; color:var(--primary);">Chi phí TB: ${formatMoney(p.price)}</span>
+            <a href="${getGoogleMapsUrl(p)}" target="_blank" style="font-size:11.5px; color:var(--blue); text-decoration:none; font-weight:700;">🧭 Chỉ đường Maps →</a>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  function resetDemoData() {
+    localStorage.removeItem('localExpStateV9');
+    appState = { points: 150, co2: 1.2, checkedIds: [], redeemedVouchers: [] };
+    saveState();
+    buildItinerary(false);
+    renderPassport();
+    renderRewards();
+    showToast("🔄 Đã khôi phục trạng thái ban đầu!");
+  }
+
+  function goTab(tabKey) {
+    document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+    document.getElementById('view-' + tabKey).classList.add('active');
+    document.getElementById('nav-' + tabKey).classList.add('active');
+
+    if (tabKey === 'plan' && mapInstance) {
+      setTimeout(() => { mapInstance.invalidateSize(); }, 150);
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', function() {
+    initMap();
+    updateHeaderStats();
+    buildItinerary(false);
+    renderPassport();
+    renderRewards();
+    renderHosts();
+
+    setTimeout(() => {
+      const splash = document.getElementById('splashScreen');
+      if (splash) splash.classList.add('hide');
+    }, 750);
+  });
+</script>
+
+</body>
+</html>
